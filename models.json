@@ -1,0 +1,40 @@
+{
+  "mirror": "https://hf-mirror.com",
+  "models": [
+    {
+      "saveAs": "z_image_turbo-Q6_K.gguf",
+      "repo": "leejet/Z-Image-Turbo-GGUF",
+      "remote": "z_image_turbo-Q6_K.gguf",
+      "license": "Apache-2.0 (Z-Image-Turbo)",
+      "note": "默认文生图引擎：Z-Image Turbo Q6_K 量化（6B S3-DiT，8 步出图）"
+    },
+    {
+      "saveAs": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "repo": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+      "remote": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "license": "Apache-2.0 (Qwen)",
+      "note": "Z-Image Turbo 的文本编码器（LLM），中文提示词靠它"
+    },
+    {
+      "saveAs": "ae.safetensors",
+      "repo": "Comfy-Org/FLUX.1-dev",
+      "remote": "ae.safetensors",
+      "license": "FLUX.1-dev-non-commercial（非商用！）",
+      "note": "VAE：Z-Image 与 FLUX 共用 FLUX 的 ae.safetensors。商用需注意许可证，个人非商用无碍"
+    },
+    {
+      "saveAs": "majicmixRealistic_v7_inpaint.safetensors",
+      "repo": "Dayela/majicmixRealistic_inpainting",
+      "remote": "magicMixRealistic_v7_inpainting.inpainting.safetensors",
+      "license": "CreativeML OpenRAIL-M",
+      "note": "换装重绘 inpaint 引擎（仓库原名 magicMixRealistic_v7_inpainting.inpainting.safetensors，下载后本地改名为 majicmixRealistic_v7_inpaint.safetensors）"
+    },
+    {
+      "saveAs": "schp-atr-18-int8-static.onnx",
+      "repo": "pirocheto/schp-atr-18",
+      "remote": "onnx/schp-atr-18-int8-static.onnx",
+      "license": "MIT",
+      "note": "一键识别衣服：人体语义分割 ONNX（INT8 静态 ~66MB，ATR 18 类 mIoU 82%）"
+    }
+  ]
+}

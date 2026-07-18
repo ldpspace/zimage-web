@@ -1,0 +1,23 @@
+# ---- 模型与引擎（单独下载，禁止入库） ----
+models/
+engine/
+outputs/
+trash/
+venv/
+node_modules/
+
+# ---- 大文件权重（即便误放也被忽略） ----
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.bin
+*.ckpt
+
+# ---- 日志与系统文件 ----
+*.log
+.DS_Store
+Thumbs.db
+
+# ---- 本地配置覆盖（用户可放 config.local.json 不被跟踪） ----
+config.local.json
