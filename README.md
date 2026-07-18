@@ -6,6 +6,12 @@
 > 专为 **AMD 老显卡（无 CUDA）+ Windows + 8GB 显存** 这类机器设计。
 > 网上教程默认 N 卡 / ComfyUI，这套机器缺开箱即用的轻量方案——本项目就是它。
 
+## 界面预览
+
+| 文生图（默认引擎 Z-Image Turbo） | 图生图 | 局部重绘（一键识别衣服 + 换装） |
+|:---:|:---:|:---:|
+| ![文生图](screenshots/txt2img.png) | ![图生图](screenshots/img2img.png) | ![局部重绘](screenshots/inpaint.png) |
+
 ---
 
 ## 功能
