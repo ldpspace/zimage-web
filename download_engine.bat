@@ -22,7 +22,7 @@ cd /d "%~dp0"
 
 if not exist engine mkdir engine
 
-set ENGINE_REPO=YOUR_GITHUB_USERNAME/zimage-web
+set ENGINE_REPO=ldpspace/zimage-web
 set ENGINE_URL=https://github.com/%ENGINE_REPO%/releases/latest/download/sd-cli.exe
 
 if "%ENGINE_REPO%"=="YOUR_GITHUB_USERNAME/zimage-web" (
