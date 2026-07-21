@@ -26,6 +26,9 @@ const PYTHON = CONFIG.python
       : path.join(ROOT, 'venv', 'bin', 'python'));
 const CLOTH_MASK = path.join(ROOT, 'clothmask.py'); // 人体语义分割一键衣服遮罩 (schp-atr-18)
 const MASK_FEATHER = path.join(ROOT, 'maskfeather.py');
+// 反推提示词（图生文）：Qwen2.5-VL 经 llama.cpp 多模态 CLI 本地运行
+const VL_CAPTION = path.join(ROOT, 'vl_caption.py');
+const VL_ENGINE_DIR = CONFIG.vlEngine ? path.resolve(ROOT, CONFIG.vlEngine) : path.join(ROOT, 'vl-engine');
 
 // Z-Image Turbo（DiT，默认模型）：Q6_K 扩散 + Qwen3-4B LLM + ae VAE
 const MODELS = {
@@ -636,6 +639,49 @@ const server = http.createServer((req, res) => {
         return sendJSON(res, 200, { mask: `data:image/png;base64,${maskBase64}` });
       });
       child.on('error', (err) => {
+        return sendJSON(res, 500, { error: 'Python 执行失败: ' + String(err) });
+      });
+    });
+    return;
+  }
+
+  // 反推提示词（图生文）：上传一张图 → Qwen2.5-VL 本地写出提示词文字
+  // 反推与生图串行，显存此刻空闲；VLM 子进程用完即退，不长期占用 GPU。
+  if (req.method === 'POST' && url.pathname === '/api/reverse-prompt') {
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', () => {
+      let params;
+      try { params = JSON.parse(body); } catch (e) {
+        return sendJSON(res, 400, { error: '请求体不是合法 JSON' });
+      }
+      if (!params.image) return sendJSON(res, 400, { error: '缺少 image 字段(base64)' });
+      const m = /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i.exec(params.image);
+      if (!m) return sendJSON(res, 400, { error: 'image 格式错误，需 data:image/...;base64,...' });
+      const tmpId = crypto.randomUUID();
+      const tmpExt = m[1].toLowerCase() === 'jpeg' ? 'jpg' : 'png';
+      const tmpIn = path.join(OUTPUT_DIR, `vl_in_${tmpId}.${tmpExt}`);
+      fs.writeFileSync(tmpIn, Buffer.from(m[2], 'base64'));
+      // 目标格式：zimage→中文自然语言；flux→英文自然语言；其余(SD 系)→英文标签
+      const engine = params.engine || 'zimage';
+      const fmt = engine === 'zimage' ? 'zh-natural'
+        : (engine === 'flux' ? 'en-natural' : 'en-tags');
+      const gl = CONFIG.vlMode === 'cpu' ? 0 : 999; // GPU 优先，全量卸载；cpu 模式则 0
+      const child = spawn(PYTHON, [VL_CAPTION, '--image', tmpIn, '--format', fmt, '--gpu-layers', String(gl)], { windowsHide: true });
+      let out = '';
+      let errOut = '';
+      child.stdout.on('data', (d) => (out += d.toString()));
+      child.stderr.on('data', (d) => (errOut += d.toString()));
+      child.on('close', (code) => {
+        try { fs.unlinkSync(tmpIn); } catch (e) {}
+        if (code !== 0 || !out.trim()) {
+          return sendJSON(res, 500, { error: '反推失败: ' + (errOut.trim() || out.trim() || `exit ${code}`) });
+        }
+        // vl_caption.py 成功时只打印纯文本提示词（可能含 prompt 回显，已在脚本内裁掉）
+        return sendJSON(res, 200, { prompt: out.trim() });
+      });
+      child.on('error', (err) => {
+        try { fs.unlinkSync(tmpIn); } catch (e) {}
         return sendJSON(res, 500, { error: 'Python 执行失败: ' + String(err) });
       });
     });

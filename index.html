@@ -273,6 +273,12 @@
     <div id="sharedParams">
     <label for="prompt">提示词（中英文皆可）</label>
     <textarea id="prompt" placeholder="例如：a photorealistic portrait of a golden retriever dog sitting on grass, warm sunlight, 85mm lens">a photorealistic portrait of a cute corgi dog wearing a red scarf, studio lighting, soft background, highly detailed fur</textarea>
+    <div class="action-bar" style="margin:6px 0;">
+      <button class="btn-sm btn-secondary" id="reverseBtn" onclick="doReversePrompt()">📝 反推提示词</button>
+      <span class="hint" style="margin:0;font-size:11px;">选一张图（或用上方图生图/重绘的上传图），自动写出提示词填进来</span>
+    </div>
+    <input type="file" id="reverseFileInput" accept="image/*" class="hidden" />
+
     <div class="tpl" id="tpl">
       <span class="chip" data-add="photorealistic, ultra detailed, 8k, sharp focus, professional photography">写实增强</span>
       <span class="chip" data-add="cinematic lighting, dramatic shadows, film grain, moody">电影感</span>
@@ -888,6 +894,47 @@ async function doClothMask() {
   } catch (e) {
     btn.classList.remove('loading'); btn.textContent = '🎽 一键识别衣服';
     $('err').textContent = '识别失败：' + e.message;
+  }
+}
+
+/* 反推提示词：图 → 文字（Qwen2.5-VL 本地运行，结果填进提示词框） */
+async function doReversePrompt() {
+  const input = $('reverseFileInput');
+  // 优先复用已上传的图：局部重绘图 > 图生图
+  const dataUrl = (typeof inpaintImageData !== 'undefined' && inpaintImageData)
+    || (typeof initImageData !== 'undefined' && initImageData) || null;
+  if (dataUrl) { await runReverse(dataUrl); return; }
+  // 没有现成图 → 弹文件选择
+  input.value = '';
+  input.onchange = () => {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => runReverse(reader.result);
+    reader.readAsDataURL(f);
+  };
+  input.click();
+}
+
+async function runReverse(dataUrl) {
+  const btn = $('reverseBtn');
+  const old = btn.textContent;
+  btn.classList.add('loading'); btn.textContent = '⏳ 反推中…';
+  $('err').textContent = '';
+  const engine = $('engineSel').value;
+  try {
+    const r = await fetch('/api/reverse-prompt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl, engine }),
+    });
+    const d = await r.json();
+    if (d.error || !d.prompt) throw new Error(d.error || '返回无提示词');
+    $('prompt').value = d.prompt.trim();
+    btn.classList.remove('loading'); btn.textContent = old;
+  } catch (e) {
+    btn.classList.remove('loading'); btn.textContent = old;
+    $('err').textContent = '反推失败：' + e.message;
   }
 }
 

@@ -2,5 +2,9 @@
   "root": ".",
   "engineDir": "engine",
   "modelsDir": "models",
-  "python": ""
+  "python": "",
+  "vlEngine": "vl-engine",
+  "vlModel": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+  "vlMmproj": "mmproj-f16.gguf",
+  "vlMode": "gpu"
 }
